@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮灯纪行 · 第一夜</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b2030'/%3E%3Cpath d='M8 2.2c1.5 1.9 3.2 3.2 2.6 6.2-.4 2.1-2 3.3-3.8 3.3-2 0-3.4-1.4-3.1-3.3.2-1.2.9-1.8 1.3-1.1.3.6.7.6 1-.2.3-.9.2-2.1 2-4.9z' fill='%23f6c77a'/%3E%3Cpath d='M8 7.2c.7.9 1.3 1.6 1 2.8-.2.7-.7 1-1.3 1-1 0-1.6-.9-1.3-1.8.2-.6.9-.8 1.6-2z' fill='%23fff4d2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ===================== TITLE ===================== -->
+    <section id="scene-title" class="scene active" aria-label="标题">
+      <img class="bg" src="assets/bg_title.png" alt="" draggable="false">
+      <div class="title-shade"></div>
+      <div class="title-content">
+        <div class="kicker"><i></i>像素动作冒险</div>
+        <h1><span>潮灯</span><span>纪行</span></h1>
+        <div class="title-sub">第一夜</div>
+        <p class="title-lead">把三缕灯焰，带回潮灯塔。</p>
+        <div class="title-actions">
+          <button id="btn-new" class="btn primary big">启程</button>
+          <button id="btn-continue" class="btn ghost big" hidden>继续</button>
+          <button id="btn-howto" class="btn ghost">操作</button>
+        </div>
+        <div class="title-save-note" id="title-save-note"></div>
+      </div>
+      <button id="title-sound" class="sound-chip">声音：开</button>
+    </section>
+
+    <!-- ===================== GAME ===================== -->
+    <section id="scene-game" class="scene" aria-label="游戏">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <div id="hud">
+        <div class="hud-card hud-status">
+          <div class="portrait-frame"><img src="assets/portrait_hero.png" alt="小满" class="pix"></div>
+          <div class="status-main">
+            <div class="status-top"><span class="hero-name">小满</span></div>
+            <div id="hearts" class="hearts" aria-label="生命"></div>
+            <div class="energy-row">
+              <img src="assets/ui_orb.png" alt="" class="pix icon-20"><span class="mini-label">灯辉</span>
+              <div class="energy-bar"><i id="energy-fill"></i></div>
+              <span id="energy-ready" class="energy-ready">待放</span>
+            </div>
+            <div class="status-bottom">
+              <span class="res"><img src="assets/ui_crystal.png" alt="" class="pix icon-18"><b id="crystal-count">0</b><em>雾晶</em></span>
+              <span class="res flames"><em>灯焰</em><span id="flame-slots" class="flame-slots"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="map-chip"><b id="map-name">潮灯镇</b></div>
+          <div class="mini-frame"><canvas id="minimap" width="304" height="186"></canvas></div>
+          <div class="hud-buttons">
+            <button id="btn-sound" class="hud-btn" title="声音 (M)">声音：开</button>
+            <button id="btn-pause" class="hud-btn" title="暂停 (Esc)">暂停</button>
+          </div>
+        </div>
+
+        <div id="boss-bar" class="boss-bar">
+          <div class="boss-head"><span id="boss-name"></span><em id="boss-note"></em></div>
+          <div class="boss-track"><i id="boss-fill"></i><span class="boss-mark" style="left:55%"></span></div>
+        </div>
+
+        <div class="quest-card">
+          <div class="quest-kicker"><i></i>目标</div>
+          <div class="quest-text" id="quest-text">去灯塔下找老栎</div>
+        </div>
+
+        <div id="interact-prompt" class="interact-prompt"><kbd>E</kbd><span id="interact-label">交谈</span></div>
+        <div id="toast" class="toast"></div>
+        <div id="banner" class="banner"><div class="banner-kicker" id="banner-kicker"></div><div class="banner-title" id="banner-title"></div><div class="banner-sub" id="banner-sub"></div></div>
+
+        <div id="dialogue" class="dialogue" role="dialog" aria-live="polite">
+          <div class="dlg-portrait" id="dlg-portrait"><img id="dlg-portrait-img" class="pix" alt=""></div>
+          <div class="dlg-main">
+            <div class="dlg-name-row"><span class="dlg-name" id="dlg-name"></span></div>
+            <div class="dlg-text" id="dlg-text"></div>
+            <div class="dlg-foot">
+              <span class="dlg-hint"><kbd>E</kbd> / <kbd>空格</kbd></span>
+              <span class="dlg-count" id="dlg-count"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ENDING ===================== -->
+    <section id="scene-ending" class="scene" aria-label="结局">
+      <img class="bg" src="assets/bg_ending.png" alt="" draggable="false">
+      <div class="ending-panel">
+        <div class="kicker"><i></i>第一夜 · 完</div>
+        <h2>灯又亮了</h2>
+        <p class="ending-lead">潮声退了，雾散了。</p>
+        <div class="ending-stats">
+          <div class="stat"><span class="stat-label">用时</span><b id="end-time">00:00</b></div>
+          <div class="stat"><span class="stat-label">击败雾兽</span><b id="end-kills">0</b></div>
+          <div class="stat"><span class="stat-label">雾晶</span><b id="end-crystals">0</b></div>
+          <div class="stat"><span class="stat-label">倒下</span><b id="end-deaths">0</b></div>
+        </div>
+        <div class="ending-actions">
+          <button id="btn-roam" class="btn primary">回镇上</button>
+          <button id="btn-title" class="btn ghost">标题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MODALS ===================== -->
+    <div id="howto" class="modal-layer">
+      <div class="modal-box howto-box">
+        <h3>操作</h3>
+        <div class="howto-grid">
+          <div><kbd>WASD</kbd> / 方向键</div><p>移动</p>
+          <div><kbd>J</kbd> / 空格</div><p>挥剑，三连击</p>
+          <div><kbd>K</kbd> / Shift</div><p>闪避，短暂无敌</p>
+          <div><kbd>L</kbd></div><p>灯爆，灯辉满时可用</p>
+          <div><kbd>E</kbd></div><p>互动，继续对话</p>
+          <div><kbd>Esc</kbd> / <kbd>M</kbd></div><p>暂停 / 声音</p>
+        </div>
+        <div class="howto-tip">灯爆清弹并震住雾兽。雾晶在桃叶药铺升级。</div>
+        <div class="modal-actions"><button class="btn primary" id="btn-howto-close">好</button></div>
+      </div>
+    </div>
+
+    <div id="shop" class="modal-layer">
+      <div class="modal-box shop-box">
+        <div class="shop-head">
+          <h3>桃叶药铺</h3>
+          <div class="shop-purse"><img src="assets/ui_crystal.png" alt="" class="pix icon-24"><b id="shop-crystals">0</b><span>雾晶</span></div>
+        </div>
+        <div class="shop-list">
+          <div class="shop-item">
+            <div class="shop-ico">刃</div>
+            <div class="shop-info"><b>磨剑刃</b><span>攻击 +1</span></div>
+            <button class="btn buy" id="buy-atk"><i></i><b>12</b></button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-ico">油</div>
+            <div class="shop-info"><b>添灯油</b><span>生命上限 +1，回满</span></div>
+            <button class="btn buy" id="buy-hp"><i></i><b>10</b></button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-ico">茶</div>
+            <div class="shop-info"><b>热茶</b><span>回满生命</span></div>
+            <button class="btn buy" id="buy-heal"><i></i><b>4</b></button>
+          </div>
+        </div>
+        <div class="shop-tip" id="shop-tip"></div>
+        <div class="modal-actions"><button class="btn ghost" id="btn-shop-close">离开</button></div>
+      </div>
+    </div>
+
+    <div id="pause" class="modal-layer">
+      <div class="modal-box pause-box">
+        <h3>暂停</h3>
+        <div class="modal-actions">
+          <button class="btn primary" id="btn-resume">继续</button>
+          <button class="btn ghost" id="btn-pause-sound">声音：开</button>
+          <button class="btn ghost" id="btn-quit-title">标题</button>
+        </div>
+        <div class="pause-note" id="pause-note">进度自动保存。</div>
+      </div>
+    </div>
+
+    <div id="fade"></div>
+
+    <div id="loading">
+      <div class="loading-mark"></div>
+      <div class="loading-title">潮灯纪行</div>
+      <small>LOADING</small>
+    </div>
+  </div>
+</div>
+<script src="assets/maps.inline.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
